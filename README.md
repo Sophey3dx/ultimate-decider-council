@@ -1,55 +1,54 @@
 # ⚖️ Ultimate Decider Council
 
-Ein adversariales Entscheidungs-Gremium als Skill für **Claude Code** und **Codex** — nach
-dem Muster eines Gerichtsverfahrens. Bei echten Feature-/Architektur-Gabeln streiten eine
-**Pro-Seite (Advocate)** und eine **Contra-Seite (Critic)** in günstigen, isolierten
-Agenten-Kontexten; das **stärkste Modell** urteilt als **Richter** und liefert ein klares
-Verdict + Strategie-Empfehlung.
+An adversarial decision-making council as a skill for **Claude Code** and **Codex** —
+modeled on a courtroom trial. When you hit a real feature/architecture fork, an
+**Advocate (pro side)** and a **Critic (con side)** argue it out in cheap, isolated agent
+contexts; the **strongest model** then rules as the **Judge** and delivers a clear verdict
+plus a strategy recommendation.
 
-> **Leitsatz:** Zwei Seiten streiten, das beste Modell entscheidet — token-sparend.
+> **Motto:** Two sides argue, the best model decides — token-efficient.
 
-## Warum
+## Why
 
-Beim Planen neuer Features gibt es oft echte Gabeln („X oder Y?", „lohnt sich Z?"), bei
-denen ein einzelner Modell-Durchlauf zu einseitig urteilt. Das Council erzwingt eine
-ehrliche Pro/Contra-Debatte, bevor entschieden wird — und hält dabei den Hauptkontext
-schlank, weil die Debatte in separaten Agenten läuft und nur die destillierten Argumente
-beim Richter ankommen.
+When planning new features there are often real forks ("X or Y?", "is Z worth it?") where a
+single model pass judges too one-sidedly. The Council forces an honest pro/con debate before
+deciding — and keeps the main context lean, because the debate runs in separate agents and
+only the distilled arguments reach the Judge.
 
-## Funktionsweise (5 Phasen)
+## How it works (5 phases)
 
-| Phase | Wer | Was |
-|-------|-----|-----|
-| 0 · Stärke wählen | — | Stärkestufe aus dem Aufruf ableiten (Default: Standard) |
-| 1 · Falldefinition | Richter (inline) | Frage → klare Optionen + Kern-Tradeoff; optionaler Clerk sammelt Fakten |
-| 2 · Eröffnung | Advocate + Critic (parallel) | Je ein knappes Plädoyer (harte Token-Caps) |
-| 3 · Rebuttal | Advocate + Critic (parallel) | Eine Erwiderungsrunde auf die Gegenseite |
-| 4 · Urteil | Richter | Verdict + Strategie-Empfehlung + „im Auge behalten" |
-| 5 · Übergabe | — | Optional: Urteil fließt in Plan / Brainstorming |
+| Phase | Who | What |
+|-------|-----|------|
+| 0 · Pick strength | — | Derive the strength tier from the invocation (default: Standard) |
+| 1 · Frame the case | Judge (inline) | Question → clear options + core trade-off; optional Clerk gathers facts |
+| 2 · Opening | Advocate + Critic (parallel) | One concise plea each (hard token caps) |
+| 3 · Rebuttal | Advocate + Critic (parallel) | One round of replies to the other side |
+| 4 · Verdict | Judge | Verdict + strategy recommendation + "keep an eye on" |
+| 5 · Handoff | — | Optional: verdict feeds into a plan / brainstorming |
 
-## Stärkestufen
+## Strength tiers
 
-| Stufe | Trigger | Debattierende | Richter | Runden |
-|-------|---------|--------------|---------|--------|
-| ⚡ **Leicht** | `/council quick` | Haiku · Low | Sonnet · High | nur Eröffnung |
-| ⚖️ **Standard** | `/council` | Sonnet · Medium | Opus · High | + 1 Rebuttal |
-| 🏛️ **Maximal** | `/council deep` | **Opus · High** | **Fable 5 · High** | + 1 Rebuttal (bei Dissens: 2.) |
+| Tier | Trigger | Debaters | Judge | Rounds |
+|------|---------|----------|-------|--------|
+| ⚡ **Light** | `/council quick` | Haiku · Low | Sonnet · High | opening only |
+| ⚖️ **Standard** | `/council` | Sonnet · Medium | Opus · High | + 1 rebuttal |
+| 🏛️ **Maximum** | `/council deep` | **Opus · High** | **Fable 5 · High** | + 1 rebuttal (2nd on real disagreement) |
 
-Der Richter ist immer das stärkste Modell der gewählten Stufe. Er läuft **inline**, wenn die
-Session bereits auf diesem Modell ist, sonst als ein isolierter Richter-Agent.
+The Judge is always the strongest model of the chosen tier. It runs **inline** when the
+session is already on that model, otherwise as a single isolated Judge agent.
 
-## Token-Ersparnis
+## Token savings
 
-- Debattierende laufen in **isolierten Agenten-Kontexten** → ihr Reasoning landet nie im Hauptkontext.
-- Der Richter konsumiert nur ~4 × wenige hundert Tokens destillierter Argumente statt Rohdateien.
-- **Strikte Output-Caps** in jedem Agenten-Prompt + **Parallel-Dispatch** (spart Zeit).
+- Debaters run in **isolated agent contexts** → their reasoning never enters the main context.
+- The Judge consumes only ~4 × a few hundred tokens of distilled arguments instead of raw files.
+- **Strict output caps** in every agent prompt + **parallel dispatch** (saves wall-clock time).
 
-## Auto-Angebot in Planungsphasen (opt-in)
+## Auto-offer during planning (opt-in)
 
-Stößt das Modell beim Planen/Brainstorming auf eine echte Entscheidungsgabel mit Tragweite,
-**bietet es das Council von selbst an** — fragt einmal mit Stufenauswahl. Sagt man „direkt",
-geht es normal weiter. Die always-on-Trigger-Zeile dafür gehört in die globale `CLAUDE.md`
-(siehe Installation).
+When the model hits a real, consequential decision fork while planning/brainstorming, it
+**offers the Council on its own** — asking once, with a tier choice. Say "direct" and it
+proceeds normally. The always-on trigger line for this belongs in your global `CLAUDE.md`
+(see Installation).
 
 ## Installation
 
@@ -60,49 +59,53 @@ git clone https://github.com/Sophey3dx/ultimate-decider-council.git \
   ~/.claude/skills/ultimate-decider-council
 ```
 
-Damit der `/council`-Trigger und das Auto-Angebot greifen, in die globale `~/.claude/CLAUDE.md`:
+To wire up the `/council` trigger and the auto-offer, add this to your global
+`~/.claude/CLAUDE.md`:
 
 ```markdown
 # ultimate-decider-council
-- **ultimate-decider-council** (`~/.claude/skills/ultimate-decider-council/SKILL.md`) - adversariales Entscheidungsgremium, token-sparend, Stärkestufen Leicht/Standard/Maximal. Trigger: `/council` (optional `/council quick` | `/council deep`)
+- **ultimate-decider-council** (`~/.claude/skills/ultimate-decider-council/SKILL.md`) - adversarial decision council, token-efficient, strength tiers Light/Standard/Maximum. Trigger: `/council` (optional `/council quick` | `/council deep`)
 When the user types `/council`, invoke the Skill tool with `skill: "ultimate-decider-council"` before doing anything else.
-- **Auto-Angebot in Planungsphasen:** Bei einer echten Entscheidungsgabel mit Tragweite EINMAL anbieten, das Council tagen zu lassen (mit Stufenauswahl). Sagt der Nutzer „direkt"/„nein", normal weitermachen. Nicht bei Einzeiler-Fixes oder reinem Q&A.
+- **Auto-offer during planning:** On a real, consequential decision fork, offer ONCE to convene the Council (with a tier choice). If the user says "direct"/"no", proceed normally. Not for one-line fixes or pure Q&A.
 ```
 
 ### Codex
 
 ```bash
 git clone https://github.com/Sophey3dx/ultimate-decider-council.git \
-  ~/.codex/skills/ultimate-decider-council   # oder dein Codex-Skill-Pfad
+  ~/.codex/skills/ultimate-decider-council   # or your Codex skill path
 ```
 
-Subagent-Dispatch in `~/.codex/config.toml` aktivieren:
+Enable subagent dispatch in `~/.codex/config.toml`:
 
 ```toml
 [features]
 multi_agent = true
 ```
 
-Auf Codex mappen die Stärkestufen auf Reasoning-Effort (Leicht→low, Standard→medium,
-Maximal→high); Fable 5 ist dort nicht verfügbar — der Richter ist die Hauptsession mit
-höchstem Effort. Details in [`references/platform-mapping.md`](references/platform-mapping.md).
+On Codex the strength tiers map to reasoning effort (Light→low, Standard→medium,
+Maximum→high); Fable 5 is not available there — the Judge is just the main session at the
+highest effort. Details in [`references/platform-mapping.md`](references/platform-mapping.md).
 
-## Verwendung
-
-```
-/council Monolith oder Microservices für unser neues Backend?
-/council deep Sollen wir auf eine eigene Auth-Lösung oder einen Managed-Provider setzen?
-/council quick Tabs oder Spaces im neuen Modul?
-```
-
-## Dateien
+## Usage
 
 ```
-SKILL.md                       # Protokoll, Stärkestufen, Auto-Intercept, Triggerdisziplin
-references/role-prompts.md     # Prompt-Vorlagen: Clerk / Advocate / Critic / Rebuttal / Richter
-references/platform-mapping.md # Claude Code ↔ Codex Tool-Mapping + Fallback
+/council Monolith or microservices for our new backend?
+/council deep Should we build our own auth or use a managed provider?
+/council quick Tabs or spaces in the new module?
 ```
 
-## Lizenz
+> Note: the skill instructions (`SKILL.md`) are written in German, but the protocol works
+> independent of language — invoke it in any language you like.
 
-MIT — siehe [LICENSE](LICENSE).
+## Files
+
+```
+SKILL.md                       # Protocol, strength tiers, auto-intercept, trigger discipline
+references/role-prompts.md     # Prompt templates: Clerk / Advocate / Critic / Rebuttal / Judge
+references/platform-mapping.md # Claude Code ↔ Codex tool mapping + fallback
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
